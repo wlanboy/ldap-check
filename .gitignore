@@ -19,3 +19,6 @@ htmlcov/
 .env
 .vscode/
 .idea/
+
+# Testserver-Zertifikate
+.testserver/

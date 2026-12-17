@@ -54,3 +54,18 @@ Das LDAP-Protokoll ist bewusst selbst implementiert (`ldap_proto.py`, kleiner BE
 die RootDSE und StartTLS). Dadurch sieht das Script die rohen Antwortbytes und erkennt zum Beispiel einen
 TLS-Alert, eine HTTP-Antwort oder ein SSH-Banner. Einzige Laufzeitabhängigkeit ist `cryptography`, um auch Zertifikate
 auszulesen, die die Prüfung nicht bestehen.
+
+## Testserver
+
+`scripts/ldap-testserver.sh` startet OpenLDAP (`osixia/openldap:1.5.0`) mit LDAP auf Port 13389 und LDAPS
+auf Port 13636. Beim ersten Start erzeugt das Script unter `.testserver/certs/` eine Test-CA und ein
+Serverzertifikat für `ldap.example.org`, `localhost` und `127.0.0.1`.
+
+```bash
+scripts/ldap-testserver.sh start
+uv run main.py ldaps://localhost:13636 --ca-file .testserver/certs/ca.crt
+uv run main.py ldap://localhost:13389 --starttls --ca-file .testserver/certs/ca.crt
+scripts/ldap-testserver.sh stop
+```
+
+Andere Ports setzt man über `LDAP_PORT` und `LDAPS_PORT`. Für eine neue CA löscht man `.testserver/`.
