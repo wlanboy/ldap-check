@@ -65,7 +65,7 @@ Serverzertifikat für `ldap.example.org`, `localhost` und `127.0.0.1`.
 scripts/ldap-testserver.sh start
 uv run main.py ldaps://localhost:13636 --ca-file .testserver/certs/ca.crt
 uv run main.py ldap://localhost:13389 --starttls --ca-file .testserver/certs/ca.crt
-scripts/ldap-testserver.sh stop
+scripts/stop.sh
 ```
 
 Andere Ports setzt man über `LDAP_PORT` und `LDAPS_PORT`. Für eine neue CA löscht man `.testserver/`.

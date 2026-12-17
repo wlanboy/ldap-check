@@ -35,9 +35,19 @@ EOF
     echo "Zertifikate erzeugt in $CERT_DIR"
 }
 
+# Entfernt den Container und wartet, bis Docker den Namen freigegeben hat.
+remove_container() {
+    docker rm -f "$NAME" >/dev/null 2>&1 || true
+    for _ in $(seq 20); do
+        docker container inspect "$NAME" >/dev/null 2>&1 || return 0
+        sleep 0.5
+    done
+}
+
 case "${1:-start}" in
 start)
     make_certs
+    remove_container
     docker run -d --rm --name "$NAME" -h "$HOSTNAME_FQDN" \
         -p "$LDAP_PORT:389" -p "$LDAPS_PORT:636" \
         -e LDAP_TLS_VERIFY_CLIENT=never \
@@ -46,13 +56,24 @@ start)
         -e LDAP_TLS_KEY_FILENAME=ldap.key \
         -v "$CERT_DIR:/container/service/slapd/assets/certs:ro" \
         "$IMAGE" --copy-service >/dev/null
+    printf "Warte auf slapd"
+    for _ in $(seq 60); do
+        if docker exec -e LDAPTLS_REQCERT=never "$NAME" \
+            ldapsearch -x -H ldaps://localhost -b "" -s base >/dev/null 2>&1; then
+            echo " bereit"
+            break
+        fi
+        printf "."
+        sleep 1
+    done
     echo "Container $NAME gestartet, LDAP auf $LDAP_PORT, LDAPS auf $LDAPS_PORT"
     echo "Prüfen mit:"
     echo "  uv run main.py ldaps://localhost:$LDAPS_PORT --ca-file $CERT_DIR/ca.crt"
     echo "  uv run main.py ldap://localhost:$LDAP_PORT --starttls --ca-file $CERT_DIR/ca.crt"
     ;;
 stop)
-    docker rm -f "$NAME" >/dev/null && echo "Container $NAME gestoppt"
+    remove_container
+    echo "Container $NAME gestoppt"
     ;;
 *)
     echo "Aufruf: $0 start|stop" >&2
