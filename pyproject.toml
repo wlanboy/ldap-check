@@ -1,0 +1,29 @@
+[project]
+name = "ldap-check"
+version = "0.1.0"
+description = "LDAP checker"
+readme = "README.md"
+authors = [
+    { name = "wlanboy", email = "wlanboy@github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "cryptography>=51.0.1",
+]
+
+[project.scripts]
+ldap-check = "ldap_check:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 110

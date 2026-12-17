@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# uv / venv
+.venv/
+
+# Werkzeuge
+.ruff_cache/
+.pytest_cache/
+.pyright/
+.coverage
+htmlcov/
+
+# Umgebung und Editor
+.env
+.vscode/
+.idea/
